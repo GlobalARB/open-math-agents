@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Eight substantive results have Lean proofs. Zero are confirmed new to the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Nine substantive results have Lean proofs. Zero are confirmed new to the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -19,7 +19,7 @@ The parent reduction studies a finite set of points in the real plane, at most f
 
 We found no matching statement in the sources checked. Each proof refines an existing incidence count. [Our submitted reduction](https://github.com/lefttosolve2/open-math-agents/pull/44044)
 
-## Erdős 1052 · three results on unitary perfect numbers
+## Erdős 1052 · four results on unitary perfect numbers
 
 Assume 5 is the only odd prime whose square divides a unitary perfect number n. Write e for the exponent of 5 in n.
 
@@ -28,3 +28,9 @@ Assume 5 is the only odd prime whose square divides a unitary perfect number n. 
 - **A forbidden progression in every compatible residue class.** For any modulus m>0 and even representative a, a single odd prime q≡2 modulo 3 rules out an infinite arithmetic progression of even exponents congruent to a modulo m. To construct q, prescribe the exact power of 2 in (q−1)/2 and make its odd part coprime to the odd part of m. Repeatedly refine the progression for one more offset to obtain arbitrarily long recurring blocks of consecutive even forbidden exponents. We count the block corollary with the progression theorem. For example, exponents 66, 68, 70 and 72 are excluded by prime factors 89, 137, 41 and 17 respectively. [Lean proofs](erdos1052/EvenFive.lean)
 
 We found no exact statement of the progression or finite-sieve result in Wall, Graham, Maciejewski, or the independent July 2026 component-bound report. These statements combine classical number theory with the restriction on the prime factors of 5ᵉ+1. The overall finiteness question for unitary perfect numbers remains open. [Component-bound report](https://erdosproblemaday.com/report/1052) · [Erdős problem 1052](https://www.erdosproblems.com/1052)
+
+### Simultaneous prime powers in exponential sequences
+
+For any finite list of bases greater than one and nonnegative offsets, any exponent progression contains a subprogression on which every listed power plus one has a fixed prime divisor to any prescribed multiplicity. These witness primes can all be distinct and above an arbitrary cutoff. For unitary perfect numbers this applies directly to the exponent of 2. One can select a subprogression forcing as many large repeated odd prime factors of the number as desired. In the branch with 5 as the only repeated odd prime, even one such prime above 5 excludes that exponent of 2. The theorem leaves open how many exponents survive all these restrictions. [Lean proof](erdos1052/PowerPatterns.lean)
+
+The prime-selection step follows independently from primitive divisors and classical valuation lifting. Győry and Smyth give the needed versions in Lemma 4 and Theorem 13. The simultaneous statement follows by successively refining progressions. We found no exact statement of the unitary-perfect application in the primary sources checked. We count this as one substantive extension. [Győry–Smyth, §§2–3](https://webhomes.maths.ed.ac.uk/~chris/papers/n_squared6.pdf)
