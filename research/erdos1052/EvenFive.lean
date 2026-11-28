@@ -9,7 +9,9 @@ import Mathlib.Tactic.NormNum.LegendreSymbol
 Suppose 5 is the only odd prime whose square divides a unitary perfect number n,
 and its exponent e is even. Every odd prime divisor of 5^e + 1 is 1 modulo 3.
 Dirichlet's theorem and quadratic reciprocity then produce infinitely many forbidden
-exponents outside any fixed collection of tests for odd multiples. The product formula
+exponents outside any fixed collection of tests for odd multiples. Each residue class
+with an even representative contains a full progression of forbidden exponents.
+Arbitrarily long blocks of consecutive even forbidden exponents therefore recur. The product formula
 for unitary perfect numbers is from reductions/Erdos1052.erdos_1052.R1.lean.
 The uniform bound on the exponent of 2 in the assigned H2 remains open.
 -/
@@ -215,6 +217,121 @@ theorem unbounded_forbidden_exponents (B N : ℕ) :
   rw [show (2 * e + 1 - 1) / 2 = e by omega] at factor
   have forced := prime_divisor_residue perfect repeated (eq ▸ evenE) prime (by omega) (eq ▸ factor)
   omega
+
+/-- Select a prime whose half-predecessor has exact two-adic valuation s
+and whose odd part is coprime to the prescribed odd modulus r. -/
+private theorem progression_prime (s r : ℕ) (ro : Odd r) :
+    ∃ q v : ℕ, q.Prime ∧ q % 15 = 2 ∧ Odd v ∧ v.Coprime r ∧ q = 2 * 2 ^ s * v + 1 := by
+  let x := 2 * 2 ^ s
+  let m := 15 * r
+  have hm : Odd m := (by decide : Odd 15).mul ro
+  have hxo : Odd (x + 1) := ⟨2 ^ s, rfl⟩
+  have hpow : 2 * x = 2 ^ (s + 2) := by dsimp [x]; ring
+  have hc : m.Coprime (2 * x) := hpow ▸ hm.coprime_two_right.pow_right _
+  obtain ⟨a, ha, hb⟩ := Nat.chineseRemainder hc 2 (x + 1)
+  have hxm : (x + 1).Coprime x := by rw [add_comm, Nat.coprime_add_self_left]; simp
+  have hax : a.Coprime (2 * x) := hb.gcd_eq.trans <|
+    Nat.coprime_mul_iff_right.mpr ⟨hxo.coprime_two_right, hxm⟩
+  have ham : a.Coprime m := ha.gcd_eq.trans hm.coprime_two_left
+  have hr : 0 < r := by obtain ⟨t, ht⟩ := ro; omega
+  have hmpos : 0 < m := by dsimp [m]; positivity
+  have hxpos : 0 < x := by dsimp [x]; positivity
+  obtain ⟨q, hqgt, hq, hqa⟩ := Nat.forall_exists_prime_gt_and_modEq (x + 1)
+    (by positivity : m * (2 * x) ≠ 0) (Nat.coprime_mul_iff_right.mpr ⟨ham, hax⟩)
+  have hqm := (hqa.of_dvd (dvd_mul_right m (2 * x))).trans ha
+  have hqx := (hqa.of_dvd (dvd_mul_left (2 * x) m)).trans hb
+  obtain ⟨k, hd⟩ := (Nat.modEq_iff_dvd' hqgt.le).mp hqx.symm
+  have hqeq : q = x * (2 * k + 1) + 1 := by
+    rw [show x * (2 * k + 1) = 2 * x * k + x by ring]
+    omega
+  have hqr := hqm.of_dvd (show r ∣ m from dvd_mul_left _ _)
+  rw [hqeq] at hqr
+  have hprod : (2 * k + 1) * x ≡ 1 [MOD r] := by
+    rw [mul_comm]
+    exact Nat.ModEq.add_right_cancel' 1 hqr
+  exact ⟨q, 2 * k + 1, hq, hqm.of_dvd (show 15 ∣ m from dvd_mul_right _ _),
+    ⟨k, rfl⟩, Nat.coprime_of_mul_modEq_one x hprod, hqeq⟩
+
+/-- Every residue class with an even representative contains an arithmetic progression
+of positive even exponents excluded by a single prime divisor of 5^e + 1. -/
+theorem forbidden_subprogression (a m : ℕ) (ha : Even a) (hm : 0 < m) :
+    ∃ b l q : ℕ, a < b ∧ 0 < l ∧ b ≡ a [MOD m] ∧ m ∣ l ∧
+      q.Prime ∧ q % 3 = 2 ∧ ∀ k : ℕ, Even (b + k * l) ∧
+        q ∣ 5 ^ (b + k * l) + 1 ∧ ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
+          (∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5) →
+            n.factorization 5 ≠ b + k * l := by
+  let A := a + 2 * m
+  have hA : 0 < A := by dsimp [A]; omega
+  have evenA : Even A := ha.add (even_two.mul_right m)
+  obtain ⟨s, u, oddU, hAu⟩ := Nat.exists_eq_two_pow_mul_odd hA.ne'
+  obtain ⟨t, r, oddR, hmr⟩ := Nat.exists_eq_two_pow_mul_odd (by positivity : 2 * m ≠ 0)
+  obtain ⟨q, v, prime, residue, oddV, copR, hq⟩ := progression_prime s r oddR
+  have cop : v.Coprime (2 * m) := by
+    rw [hmr]
+    exact Nat.coprime_mul_iff_right.mpr ⟨(Nat.coprime_two_right.mpr oddV).pow_right t, copR⟩
+  -- Use an odd multiple of v that preserves every residue modulo m.
+  obtain ⟨w, hwv, hwm⟩ := Nat.chineseRemainder cop 0 1
+  have oddW : Odd w := by
+    apply Nat.odd_iff.mpr
+    exact hwm.of_dvd (dvd_mul_right 2 m)
+  obtain ⟨h, hwh⟩ := Nat.modEq_zero_iff_dvd.mp hwv
+  have oddH : Odd h := Nat.Odd.of_mul_right (hwh ▸ oddW)
+  let b := A * w
+  have hwpos : 0 < w := by obtain ⟨j, hj⟩ := oddW; omega
+  have hab : a < b := calc
+    a < A := by dsimp [A]; omega
+    _ ≤ b := Nat.le_mul_of_pos_right A hwpos
+  have hb : 0 < b := by omega
+  have bmod : b ≡ a [MOD m] := by
+    have hw1 := hwm.of_dvd (dvd_mul_left m 2)
+    have hAmod : A ≡ a [MOD m] := Nat.add_modEq_left_iff.mpr (dvd_mul_left m 2)
+    exact (by simpa only [mul_one, b] using hw1.mul_left A : b ≡ A [MOD m]).trans hAmod
+  have qform : q = 2 * (2 ^ s * v) + 1 := by rw [hq]; ring
+  have oddQ : Odd q := ⟨2 ^ s * v, qform⟩
+  have qr : q % 3 = 2 := by omega
+  have base := five_half_power q prime oddQ residue
+  rw [show (q - 1) / 2 = 2 ^ s * v by omega] at base
+  refine ⟨b, m * (2 * b), q, hab, by positivity, bmod, dvd_mul_right _ _, prime, qr, ?_⟩
+  intro k
+  have shape : b + k * (m * (2 * b)) = b * (2 * (k * m) + 1) := by ring
+  have evenE : Even (b + k * (m * (2 * b))) := shape ▸ (evenA.mul_right w).mul_right _
+  have powerShape : b + k * (m * (2 * b)) =
+      (2 ^ s * v) * (u * h * (2 * (k * m) + 1)) := by
+    rw [shape]; dsimp only [b]; rw [hAu, hwh]; ring
+  have oddK : Odd (2 * (k * m) + 1) := ⟨k * m, rfl⟩
+  have factor : q ∣ 5 ^ (b + k * (m * (2 * b))) + 1 := by
+    rw [powerShape, pow_mul]
+    exact base.trans (by simpa only [one_pow] using
+      Odd.nat_add_dvd_pow_add_pow (5 ^ (2 ^ s * v)) 1 ((oddU.mul oddH).mul oddK))
+  refine ⟨evenE, factor, ?_⟩
+  intro n perfect repeated he
+  have := prime_divisor_residue perfect repeated (he ▸ evenE) prime (by omega) (he ▸ factor)
+  omega
+
+/-- Arbitrarily far out, a whole block of consecutive even forbidden exponents
+repeats on a common positive period. -/
+theorem forbidden_even_runs (h N : ℕ) :
+    ∃ a m : ℕ, N < a ∧ Even a ∧ Even m ∧ 0 < m ∧
+      ∀ k i : ℕ, i < h → ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
+        (∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5) →
+          n.factorization 5 ≠ a + k * m + 2 * i := by
+  induction h with
+  | zero => exact ⟨2 * (N + 1), 2, by omega, even_two_mul _, by decide, by decide, by omega⟩
+  | succ h ih =>
+    obtain ⟨a, m, ha, evenA, evenM, hm, old⟩ := ih
+    -- Refine at the right endpoint of each block. The earlier offsets survive
+    -- because the new period is a multiple of the old one.
+    obtain ⟨b, l, _, hb, hl, hbm, ⟨u, hu⟩, _, _, atEnd⟩ :=
+      forbidden_subprogression (a + 2 * h) m (evenA.add (even_two_mul _)) hm
+    obtain ⟨t, ht⟩ := (Nat.modEq_iff_exists_eq_add hb.le).mp hbm.symm
+    refine ⟨a + t * m, l, by omega, evenA.add (evenM.mul_left t), hu ▸ evenM.mul_right u, hl, ?_⟩
+    intro k i hi
+    by_cases heq : i = h
+    · subst i
+      rw [show a + t * m + k * l + 2 * h = b + k * l by rw [ht]; ring]
+      exact (atEnd k).2.2
+    · rw [show a + t * m + k * l + 2 * i = a + (t + k * u) * m + 2 * i by rw [hu]; ring]
+      exact old (t + k * u) i (by omega)
 
 /-- For instance, all odd multiples of 5366 are forbidden. The prime certificate
 is 10733, which divides 5^5366 + 1 and is 2 modulo 3. -/
