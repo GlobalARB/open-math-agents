@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Twenty-seven substantive results have Lean proofs. Eight resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Twenty-eight substantive results have Lean proofs. Nine resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -145,3 +145,15 @@ Drexel, Peng and Richey also require an asymptotic count in Problem 27. The curr
 David Speyer asked how well an instructor can make a multiple-choice grade reflect whether a student independently found the right answer. For a uniform k-bit truth, per-bit accuracy p>1/2, and a truthful menu of a choices, let S be the sum of the a heaviest point masses of the biased binary cube. The infimum error is pᵏ(1/S−1) under every maximum-posterior tie rule. A rule that retains the student's answer whenever it is a maximizer attains the bound. For four bits, five choices and p=4/5, the optimal error is 113/1250 or 9.04%. The Lean proof also checks that every joint menu-and-truth law used in the optimization comes from a distribution on the instructor’s pure strategies. [Formal proof](games/SpeyerExam.lean) · [Derivation and example](games/SpeyerExam.md) · [Official catalog submission](https://github.com/lefttosolve2/open-math-agents/pull/55781)
 
 Speyer’s 2017 post has no published answer on MathOverflow. The comments give particular strategies. Skorski’s Theorem 10 supplies prior art for the cube majorization used in the lower bound. The search found no earlier derivation of the optimal grading error or its attainment in Speyer’s game. [Original question and discussion](https://mathoverflow.net/questions/260286/game-theory-of-writing-multiple-choice-tests) · [Skorski, Theorem 10](https://arxiv.org/abs/2610.40845)
+
+
+## Inspection with two colors · the conjectured greedy policy is strictly suboptimal
+
+Hans asked whether an inspector should test the current gadget whenever its conditional defect probability is at least as large as the other color’s. The order is uniform without replacement. A test reveals the gadget’s status, and passing reveals only its color. Give the inspector two tests, two black gadgets (one defective), and five white gadgets (three defective). Change the conjectured strategy only when the very first gadget is black, testing it then. The expected number of defects found rises from 6/5 to 43/35, a gain of 1/35. Testing one black gadget reveals the status of the other. The formal proof evaluates both policies over all hidden arrivals and observations and disproves the general optimality claim. [Lean disproof](games/InspectionGame.lean) · [Conditional calculation](games/InspectionGame.md) · [Official statement PR](https://github.com/lefttosolve2/open-math-agents/pull/58510)
+
+The original post includes the author’s dynamic-programming recurrence and explicitly leaves the greedy conjecture open. Searches of the original and the two linked cross-posts found no earlier counterexample. [MathOverflow question and answer](https://mathoverflow.net/questions/366646/optimal-rule-for-multiple-stopping-times-for-defect-finding) · [Mathematics cross-post](https://math.stackexchange.com/questions/3769463) · [Theoretical Computer Science cross-post](https://cstheory.stackexchange.com/questions/47306)
+
+
+### Later submissions affecting the priority check
+
+Independent submissions for the Marcus counterexample and for the leading term of Hardin’s A269487 appeared after our corresponding public research commits. The competing submissions are relevant to official attribution. Historical priority remains unconfirmed. [Marcus research commit](https://github.com/GlobalARB/open-math-agents/commit/729f81d958) · [Marcus proof PR](https://github.com/lefttosolve2/open-math-agents/pull/53633) · [Hardin research history](https://github.com/GlobalARB/open-math-agents/commits/codex/hundred-theorems/research/hardin) · [Hardin proof PR](https://github.com/lefttosolve2/open-math-agents/pull/58419)
