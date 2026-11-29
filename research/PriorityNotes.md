@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Eighteen substantive results have Lean proofs. Four resolve published conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Nineteen substantive results have Lean proofs. Four resolve published conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -88,3 +88,9 @@ For fixed s almost all compositions into s parts have distinct parts. Czabarka, 
 Choose a subset of the original anchors and keep each nonanchor whose two selected secants still have all their endpoints. A maximizing choice retains at least half the original points. If there were at least n²/s four-point lines, at least n²/(2s) remain. For b retained anchors and at most √(Cn) original anchors, every retained anchor lies on secants through at least b/(4s(C+1)) distinct retained nonanchors. The official submission includes both an unconditional proof of the extraction and the reduction to the remaining sparsity question. An independent submission studies minimum incidence degree of lines after deleting anchors. The two constructions impose different conditions. [Our extraction](https://github.com/lefttosolve2/open-math-agents/pull/51134) · [Independent line-core reduction](https://github.com/lefttosolve2/open-math-agents/pull/50787)
 
 The prime-square construction counted under Erdős 1052 also has an upstream submission. It uses both component sums and detects odd primes shared by them. The recurring block conclusion is counted with the existing exponential progression theorem. [Our unitary-perfect reduction](https://github.com/lefttosolve2/open-math-agents/pull/51137)
+
+## OEIS A145879 · one permutation recurrence
+
+A midpoint is a position in a permutation with a larger entry to its left and a smaller one to its right. A position counts once however many triples use it. Kurkov conjectured a two-index polynomial recurrence for counting permutations by how many midpoints they have. Our proof removes the first entry and relabels the remaining entries in order. Reversing the order of summation gives Kurkov's recurrence, and extracting coefficients gives the count for every size and every number of midpoints. The proof starts with actual permutations. [Lean proof](permutations/A145879.lean) · [Kurkov's 2023 recurrence](https://oeis.org/A145879)
+
+Sokal and Zeng determined a generating function for the same distribution in 2022. Searches under the sequence number, statistic and recurrence found no earlier direct proof of Kurkov's exact recursion. We count the checked recurrence in the overall total and give priority for the distribution to the earlier work. [Sokal and Zeng, equations (2.15)–(2.17)](https://discovery.ucl.ac.uk/id/eprint/10148020/1/Sokal_1-s2.0-S0196885822000227-main.pdf)
