@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Twenty-one substantive results have Lean proofs. Five resolve publicly stated conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Twenty-two substantive results have Lean proofs. Six resolve publicly stated conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -105,3 +105,9 @@ The separate six-term witness ending at 15,283,895,765 exhibits a deficit of two
 ### A later failure is forced at the same prime
 
 There is also a universal theorem. If a term of a witness block lacks at least two copies of a prime p in its own central binomial coefficient, a strictly later term in that same block also fails at p. Thus the last failing term has deficit exactly one at every prime at which it fails. This proves the numerical part of Dehorty's prediction throughout the single-failure regime studied by his scanner. The two-prime example above shows that the prime itself can fail to be unique. The proof constructs the later term as m + p^(v_p(m)−1) for odd p. At the prime 2 a gap of two is impossible. We count the universal implication separately from the explicit refutation, with one public conjecture counted across both. [Universal Lean proof](erdos396/LastFailure.lean) · [Original small-prime barrier](https://github.com/jdehorty/erdos396/blob/main/formal/SmallPrimeBarrier/Main.lean)
+
+## A232193 and A232248 · one refuted probability conjecture
+
+Choose a uniform permutation of size n, then choose one of its cycles uniformly. Michel Marcus proposed a partial sum for the reduced numerator and denominator of the expected cycle length. As published, the sum gives 3/2 on the one-element permutation. Moving its upper endpoint from n to n−1 fixes that example. It still predicts the wrong numerator at n=16 and the wrong denominator at n=17. These are two consequences of one error. [Lean proof](permutations/A232193.lean) · [Numerator conjecture](https://oeis.org/A232193) · [Denominator conjecture](https://oeis.org/A232248)
+
+The correct sum uses the full signless Cauchy number of the second kind divided by k! in each term. Lean derives this for all positive sizes from Heinz’s published Stirling enumerator, and checks the literal failure on actual permutations. Heinz’s published tables already give the true numerical values. The Hirzebruch-number entry also records the discrepancy in the term at k=15 that explains the first failure after correcting the endpoint. We found no earlier explicit disproof of Marcus’s proposed formula. [Hirzebruch numbers](https://oeis.org/A091137) · [Merlini, Sprugnoli and Verri, §2](https://labdisia.disia.unifi.it/merlini/papers/Cauchy.pdf)
