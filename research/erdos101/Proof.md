@@ -119,9 +119,11 @@ The relabeling (2,2) sends (t,t+1) to (1−t,2−t) and exchanges the two roots.
 
 `GeometryPacking.lean` imports the project's planar geometry definitions and uses namespace `Erdos101.FiveAnchor.Geometry`. The theorem `kneser_packing` extracts the injective disjoint-pair graph from the original Euclidean no-five and generation assumptions. The separate counting theorem `packing_regular` proves regularity at equality. The generation predicate and two-outsider secant-capacity proof are adapted from [project PR 44044](https://github.com/lefttosolve2/open-math-agents/pull/44044), which also credits [PR 41081](https://github.com/lefttosolve2/open-math-agents/pull/41081) for this capacity observation.
 
-The argument above connects the generic Euclidean graph to the labeled pentastigm, identifies the 25 candidates with all original nonsecant four-point lines, and transports their number back to the original affine set. Those identifications and the passing to an affine chart are proved in prose. The supplied Lean files certify the listed component theorems. They contain no single declaration about the exact four-line count of every admissible original `Finset ℝ²`.
+The declaration `Erdos101.FiveAnchor.AffineCertificate.affine_sharpness` in `AffineSharpness.lean` proves the lower extremal example end to end. It exhibits finite subsets of the actual Euclidean plane with five anchors and fifteen points, proves the original no-five and two-distinct-secants predicates, and proves that the original `linesWithPointsFor 4` set has cardinality exactly eleven. The general lemmas `cap_of_supports` and `rich_count` transfer integer determinant calculations to the geometry predicates.
 
-With the project's initialized Lean 4.33.1 environment, run `lake env lean /absolute/path/to/FiveAnchorPentagon.lean` and `lake env lean /absolute/path/to/GeometryPacking.lean` from the pinned formal-conjectures checkout. Each source ends with axiom reports.
+The universal upper-bound argument above connects the generic Euclidean graph to the labeled pentastigm, identifies the 25 candidates with all original nonsecant four-point lines, and transports their number back to the original affine set. Those identifications and the passing to an affine chart are proved in prose. The supplied Lean files certify the listed component theorems. They contain no single declaration about the exact four-line count of every admissible original `Finset ℝ²`.
+
+With the project's initialized Lean 4.33.1 environment, run `lake env lean /absolute/path/to/FiveAnchorPentagon.lean` and the corresponding commands for `GeometryPacking.lean` and `AffineSharpness.lean` from the pinned formal-conjectures checkout. Each source ends with axiom reports.
 
 ## Scope and prior work
 
