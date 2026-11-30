@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs as of 28 November 2026. **Twenty-eight substantive results have Lean proofs. Nine resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs through 30 November 2026. **Twenty-nine substantive results have Lean proofs. Nine resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -139,6 +139,12 @@ Take two equal-length binary words with equal numbers of ones. Suppose each has 
 
 Drexel, Peng and Richey also require an asymptotic count in Problem 27. The current tally credits the first-hit bijection and its probability consequence together. Their correlation formula already implies fairness when the relevant correlation polynomials coincide. The added conclusion here is the explicit finite-history bijection outside the two stated classes. An earlier bijection for Property R only applies within that class. [Definitions 11 and 21 and Problem 27 in the original article](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v32i4p57/pdf)
 
+
+### The six-bit family has a positive asymptotic density on the balanced slice
+
+For the ordered pairs with fixed markers 001011 and 001101, the cardinality divided by 4ⁿ/√n converges to c ≥ 2⁻²⁴(1−4/2048)/√π > 0. For n ≥ 12 every member lies outside both swapping classes and has a length- and weight-preserving bijection between its winning histories. The literature search located no previous proof for this family. The earlier work on Conjecture 14 counts pairs inside R. [Lean proof](games/PenneyFamilyDensity.lean) · [Property R proof](https://github.com/discord9/penney-property-r-density) · [Bóna, Maga and Richey, after Theorem 3.6](https://arxiv.org/html/2606.06655v2)
+
+Problem 27 prints ∼ 4ⁿ/√n. In its usual ratio-one meaning that request is impossible. The authors give equal weight as a necessary condition, and even the entire equal-weight slice has limiting coefficient 1/√π. Lean proves the coefficient bound for any equal-weight family with a limit. We add one substantive result for the construction at the achievable scale and keep the public-question count at nine under the printed normalization. [Problem 27, p. 22](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v32i4p57/pdf#page=22)
 
 ## Speyer’s multiple-choice game · exact optimal grading error
 

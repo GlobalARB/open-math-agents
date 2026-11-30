@@ -15,7 +15,7 @@ modules=(
   PenneyBias PenneySingleBorder PenneySingleBorderProbability PenneySingleBorderFamily
   PenneyBalancedBoundary PenneyBoundaryFibers PenneyBoundaryLaw PenneyBoundaryMatch
   PenneyFixedBoundary PenneyMarkerCount PenneyMarkerEdges PenneySingleBorderEdges
-  PenneyWindowFinite PenneyFamilyTail PenneyLimit PenneyTailEstimate
+  PenneyWindowFinite PenneyFamilyTail PenneyLimit PenneyTailEstimate PenneyFamilyDensity
 )
 for module in "${modules[@]}"; do
   echo "Checking $module"
