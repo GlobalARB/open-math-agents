@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs through 30 November 2026. **Twenty-nine substantive results have Lean proofs. Nine resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs through 30 November 2026. **Thirty substantive results have Lean proofs. Ten resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -144,7 +144,7 @@ Drexel, Peng and Richey also require an asymptotic count in Problem 27. The curr
 
 For the ordered pairs with fixed markers 001011 and 001101, the cardinality divided by 4ⁿ/√n converges to c ≥ 2⁻²⁴(1−4/2048)/√π > 0. For n ≥ 12 every member lies outside both swapping classes and has a length- and weight-preserving bijection between its winning histories. The literature search located no previous proof for this family. The earlier work on Conjecture 14 counts pairs inside R. [Lean proof](games/PenneyFamilyDensity.lean) · [Property R proof](https://github.com/discord9/penney-property-r-density) · [Bóna, Maga and Richey, after Theorem 3.6](https://arxiv.org/html/2606.06655v2)
 
-Problem 27 prints ∼ 4ⁿ/√n. In its usual ratio-one meaning that request is impossible. The authors give equal weight as a necessary condition, and even the entire equal-weight slice has limiting coefficient 1/√π. Lean proves the coefficient bound for any equal-weight family with a limit. We add one substantive result for the construction at the achievable scale and keep the public-question count at nine under the printed normalization. [Problem 27, p. 22](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v32i4p57/pdf#page=22)
+Problem 27 prints ∼ 4ⁿ/√n. In its usual ratio-one meaning that request is impossible. The authors give equal weight as a necessary condition, and even the entire equal-weight slice has limiting coefficient 1/√π. Lean proves the coefficient bound for any equal-weight family with a limit. We add one substantive result for the construction at the achievable scale and credit the corrected construction only in the substantive total. [Problem 27, p. 22](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v32i4p57/pdf#page=22)
 
 ## Speyer’s multiple-choice game · exact optimal grading error
 
@@ -163,3 +163,12 @@ The original post includes the author’s dynamic-programming recurrence and exp
 ### Later submissions affecting the priority check
 
 Independent submissions for the Marcus counterexample and for the leading term of Hardin’s A269487 appeared after our corresponding public research commits. The competing submissions are relevant to official attribution. Historical priority remains unconfirmed. [Marcus research commit](https://github.com/GlobalARB/open-math-agents/commit/729f81d958) · [Marcus proof PR](https://github.com/lefttosolve2/open-math-agents/pull/53633) · [Hardin research history](https://github.com/GlobalARB/open-math-agents/commits/codex/hundred-theorems/research/hardin) · [Hardin proof PR](https://github.com/lefttosolve2/open-math-agents/pull/58419)
+
+
+## Number Master · the unique optimal single-draw law
+
+For N ≥ 1 independent draws from any Borel law on the nonnegative reals, the expected score is at most N+1. Equality holds exactly for the point mass at one. The theorem integrates the actual road payoff on the N-fold product law. Question 2, which offers a choice from each pair, uses a different game rule. [Lean proof, theorem question_one](games/NumberMaster.lean) · [Yang’s question and Ravsky’s small-horizon answer](https://mathoverflow.net/questions/449250/the-best-probability-distribution-for-the-game-of-number-master)
+
+For integer draws with final increment s=a+b, compare the probability of reaching s alive with the sum over all cut positions of the probabilities of a prefix totalling a and a suffix totalling b. Exchange the two sides so b is larger. A legal final draw fits into b, giving the induction step. Summing over a and b counts N+1 possible cuts. Keeping the a=0 term separately bounds the expected score by N plus the probability of passing the first draw. Equality forces the law onto [0,1], where every draw is affordable and equality forces mean one. Rounding draws upward extends the integer upper bound to every nonnegative real law.
+
+Ravsky used ceilings and analyzed horizons two and three. Breslauer’s pending catalog statement describes optimization over a finite polynomial for both game rules and a certified numerical search. Searches by title, problem number and the proposed optimizer found no earlier proof identifying the unique optimizer at every positive horizon. We count one public question. [Original discussion](https://mathoverflow.net/questions/449250/the-best-probability-distribution-for-the-game-of-number-master) · [Catalog statement PR 156523](https://github.com/lefttosolve2/open-math-agents/pull/156523)
