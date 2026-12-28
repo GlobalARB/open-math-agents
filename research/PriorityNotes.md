@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs through 28 December 2026. **Thirty-five substantive results have Lean proofs. Ten resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs through 28 December 2026. **Thirty-six substantive results have Lean proofs. Ten resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -205,3 +205,15 @@ Let M(n) be the supremum of the expected score at horizon n, over all Borel prob
 **Lower bound.** On each draw, give each of k special tickets probability q=1/(64k²). They pay 1,2,4,…,2^(k−1). The remaining ordinary ticket pays one. Starting with at least 2ʲ, reserve B=512k² turns to reach 2^(j+1). A sufficient event is that no turn has two special tickets and the first offer includes the j-th ticket at least once, numbering from zero. The probability of failure is at most B(kq)²+(1−q)^B ≤ 1/8+1/9 < 1/4. Iterate k times. Once capital reaches 2ᵏ every remaining offer is affordable. This gives the claimed expected score 2ᵏ(3/4)ᵏ or better.
 
 The [original paired question](https://mathoverflow.net/questions/449250/the-best-probability-distribution-for-the-game-of-number-master) seeks a maximizing distribution. The [merged proof](https://github.com/lefttosolve2/open-math-agents/pull/206837) reduces optimization to a finite polynomial and gives a certified grid approximation. Searches by title, question number and asymptotic growth did not locate an earlier stretched exponential estimate. The two bounds count together once. They leave the exact maximizing law unspecified, so the public-question count is unchanged.
+
+## Matching pennies with pairwise shared dice · the first correction
+
+With 3+2m players, give a triangle the two unanimity probabilities A(a)=(1−a)³ and B(a)=3a²−2a³. The remaining m pairs each share a coin with heads probability p. Let G(m) be the best of min(A(a)pᵐ,B(a)(1−p)ᵐ) over both biases. Put F=√(AB), t=log(B/A)/2 and r=(7−√17)/8. Then
+
+```text
+2ᵐ G(m) = F(r) − F(r)t(r)²/(2m) + o(1/m).
+```
+
+For fixed a in the interior, balance the two terms to obtain F(a)/cosh(t(a)/m)ᵐ after normalization. F has a unique maximum at r. Every maximizing sequence of triangle biases therefore tends to r. The expansion for cosh holds along each such sequence, so comparing with the fixed choice r determines the first correction without assuming a fixed optimizer. [Lean proof of the expansion and convergence](games/MatchingRate.lean)
+
+The [paper](https://drops.dagstuhl.de/storage/00lipics/lipics-vol380-lics2026/html/LIPIcs.LICS.2026.23/LIPIcs.LICS.2026.23.html) and [catalog problem](https://lefttosolve.com/p/matching-pennies-pairwise-shared-dice) concern optimality among all strategies. The [statement](https://github.com/lefttosolve2/open-math-agents/pull/304029) already gives the candidate family. Searches by game, family and limiting constant, and inspection of the [later reductions](https://github.com/lefttosolve2/open-math-agents/pull/381658), did not reveal the first-order correction. We count the optimized expansion once. It leaves the unrestricted conjecture unresolved.
