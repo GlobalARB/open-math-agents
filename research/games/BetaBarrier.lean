@@ -64,14 +64,17 @@ theorem profile_three : profile shift 3 = 1 := by
   norm_num
   linarith [shift_spec]
 
-theorem profile_bounds (j : ℕ) :
-    0 ≤ profile shift (j+1) - profile shift j ∧
-    profile shift (j+1) - profile shift j ≤ 1/2 := by
-  have hp : 0≤shift*(1-r) := mul_nonneg (by linarith [shift_small.1]) (by linarith [r_small])
-  have hb : shift*(1-r)≤1/2 := by
+variable {η : ℝ}
+
+theorem profile_bounds (hη : 0≤η) (hη' : η≤1/4) (j : ℕ) :
+    0 ≤ profile (shift-η) (j+1) - profile (shift-η) j ∧
+    profile (shift-η) (j+1) - profile (shift-η) j ≤ 1/2 := by
+  have hp : 0≤(shift-η)*(1-r) := mul_nonneg (by linarith [shift_small.1]) (by linarith [r_small])
+  have hb : (shift-η)*(1-r)≤1/2 := by
     have hh := pow_le_pow_of_le_one r_pos.le (show r≤1 by linarith [r_small])
       (show (1:ℕ)≤3 by decide)
     rw [pow_one] at hh
+    have h1 := mul_nonneg hη (show 0≤1-r by linarith [r_small])
     nlinarith [shift_spec,mul_le_mul_of_nonneg_left hh (show 0≤shift by linarith [shift_small.1])]
   have h1 := mul_le_mul_of_nonneg_left (pow_le_one₀ r_pos.le (show r≤1 by linarith [r_small])
     (n:=j)) hp
@@ -80,10 +83,10 @@ theorem profile_bounds (j : ℕ) :
   rw [pow_succ,Nat.cast_succ]
   constructor <;> linarith
 
-theorem profile_nn (j : ℕ) : 0 ≤ profile shift j := by
+theorem profile_nn (hη : 0≤η) (hη' : η≤1/4) (j : ℕ) : 0 ≤ profile (shift-η) j := by
   induction j with
   | zero => simp
-  | succ j ih => linarith [(profile_bounds j).1]
+  | succ j ih => linarith [(profile_bounds hη hη' j).1]
 
 theorem profile_average (D : ℝ) (j : ℕ) :
     profile D j + profile D (j+1+3) = 2*profile D (j+1)+1 := by
@@ -93,25 +96,29 @@ theorem profile_average (D : ℝ) (j : ℕ) :
   push_cast
   linarith
 
-theorem increments (j : ℕ) :
-    -(1/2) ≤ profile shift (j-1)-profile shift j ∧
-    profile shift (j-1)-profile shift j ≤ 0 ∧
-    0 ≤ profile shift (j+3)-profile shift j ∧
-    profile shift (j+3)-profile shift j ≤ 3/2 ∧
-    profile shift (j-1)-profile shift j + (profile shift (j+3)-profile shift j) ≤ 1 := by
-  have hh : -(1/2) ≤ profile shift (j-1)-profile shift j ∧
-      profile shift (j-1)-profile shift j ≤ 0 := by
+theorem increments (hη : 0≤η) (hη' : η≤1/4) (j : ℕ) :
+    -(1/2) ≤ profile (shift-η) (j-1)-profile (shift-η) j ∧
+    profile (shift-η) (j-1)-profile (shift-η) j ≤ 0 ∧
+    0 ≤ profile (shift-η) (j+3)-profile (shift-η) j ∧
+    profile (shift-η) (j+3)-profile (shift-η) j ≤ 3/2 ∧
+    profile (shift-η) (j-1)-profile (shift-η) j + (profile (shift-η) (j+3)-profile (shift-η) j) ≤ 1 + (if j=0 then η else 0) := by
+  have hh : -(1/2) ≤ profile (shift-η) (j-1)-profile (shift-η) j ∧
+      profile (shift-η) (j-1)-profile (shift-η) j ≤ 0 := by
     cases j with
     | zero => simp
     | succ j =>
       rw [Nat.succ_sub_one]
-      constructor <;> linarith [(profile_bounds j).1,(profile_bounds j).2]
+      constructor <;> linarith [(profile_bounds hη hη' j).1,(profile_bounds hη hη' j).2]
   refine ⟨hh.1,hh.2,?_,?_,?_⟩
-  · linarith [(profile_bounds j).1,(profile_bounds (j+1)).1,(profile_bounds (j+2)).1]
-  · linarith [(profile_bounds j).2,(profile_bounds (j+1)).2,(profile_bounds (j+2)).2]
+  · linarith [(profile_bounds hη hη' j).1,(profile_bounds hη hη' (j+1)).1,(profile_bounds hη hη' (j+2)).1]
+  · linarith [(profile_bounds hη hη' j).2,(profile_bounds hη hη' (j+1)).2,(profile_bounds hη hη' (j+2)).2]
   cases j with
-  | zero => simp [profile_three]
-  | succ j => rw [Nat.succ_sub_one]; linarith [profile_average shift j]
+  | zero =>
+    simp only [Nat.zero_sub, profile_zero, sub_zero, zero_add]
+    unfold profile
+    push_cast
+    nlinarith [shift_spec,mul_nonneg hη (pow_nonneg r_pos.le 3)]
+  | succ j => rw [Nat.succ_sub_one,if_neg (Nat.succ_ne_zero _)]; linarith [profile_average (shift-η) j]
 
 end
 end BetaGame

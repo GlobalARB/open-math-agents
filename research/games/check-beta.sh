@@ -11,7 +11,7 @@ set -euo pipefail
 repo=$1
 build=$2
 export LEAN_PATH="$build:${LEAN_PATH:-}"
-modules=(BetaBellman BetaCutoff BetaRegime BetaPolicy BetaBarrier BetaSlope BetaLimit BetaEstimate BetaWaiting BetaSecond)
+modules=(BetaBellman BetaCutoff BetaRegime BetaSmall BetaPolicy BetaBarrier BetaSlope BetaLimit BetaEstimate BetaWaiting BetaSecond BetaInverse BetaRate)
 for module in "${modules[@]}"; do
   echo "Checking $module"
   lean -j2 -R "$repo" -o "$build/research/games/$module.olean" "$repo/research/games/$module.lean"

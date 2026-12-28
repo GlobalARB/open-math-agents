@@ -9,8 +9,8 @@ private theorem exp_quad (z : ℝ) (hz : |z| ≤ 1) : exp z ≤ 1+z+z^2 := by
 
 private theorem exp_est {t u v : ℝ} (ht : 0≤t) (ht' : t≤1/4)
     (hu : -(t/4)≤u) (hu' : u≤0)
-    (hv : 0≤v) (hv' : v≤3*t/4) (huv : u+v ≤ t/2) :
-    exp u + exp v ≤ 2+t/2+t^2 ∧ exp v ≤ 1+t ∧ 1≤exp v := by
+    (hv : 0≤v) (hv' : v≤3*t/4) :
+    exp u + exp v ≤ 2+(u+v)+t^2 ∧ exp v ≤ 1+t ∧ 1≤exp v := by
   have au := exp_quad u (abs_le.mpr ⟨by linarith,by linarith⟩)
   have av := exp_quad v (abs_le.mpr ⟨by linarith,by linarith⟩)
   have usq : u^2 ≤ (t/4)^2 := by nlinarith
@@ -39,75 +39,96 @@ private theorem ratio_error {a b k z : ℝ} (ha : 0<a) (hk : 0≤k)
       field_simp
       nlinarith [mul_nonneg (mul_nonneg ha.le hk) hm,show 0≤k^3 by positivity]
 
-theorem local_estimate {a b k : ℝ} (ha : 0<a) (hk : 0≤k) (hsmall : 4*k≤a)
-    (j : ℕ) (hy : b-a-k/2+2*k^2/a ≤ (j:ℝ)/2-shift) :
-    (exp (k / (2*a)*profile shift (j-1)) +
-       b/(a+k)*exp (k / (2*a)*profile shift (j+3)))/2 ≤
-    exp ((k+1)/(2*a)*profile shift j) := by
+theorem local_estimate {a b k η : ℝ} (ha : 0<a) (hk : 0≤k) (hsmall : 4*k≤a)
+    (hη : 0≤η) (hη' : η≤1/4) (hkη : k*η≤1/4) (hs : 8*k≤a ∨ η=0)
+    (j : ℕ) (hy : b-a-k/2+2*k^2/a ≤ (j:ℝ)/2-(shift-η)) :
+    (exp (k / (2*a)*profile (shift-η) (j-1)) +
+       b/(a+k)*exp (k / (2*a)*profile (shift-η) (j+3)))/2 ≤
+    exp ((k+1)/(2*a)*profile (shift-η) j) := by
   let t := k/a
-  let M := t/2*profile shift j
-  let u := t/2*(profile shift (j-1)-profile shift j)
-  let v := t/2*(profile shift (j+3)-profile shift j)
+  let M := t/2*profile (shift-η) j
+  let u := t/2*(profile (shift-η) (j-1)-profile (shift-η) j)
+  let v := t/2*(profile (shift-η) (j+3)-profile (shift-η) j)
   have ht : 0≤t := by unfold t; positivity
   have ht' : t≤1/4 := (div_le_iff₀ ha).mpr (by linarith)
-  obtain ⟨h1,h2,h3,h4,h5⟩ := increments j
+  obtain ⟨h1,h2,h3,h4,h5⟩ := increments hη hη' j
   have hu : -(t/4)≤u := by unfold u; nlinarith [mul_le_mul_of_nonneg_left h1 ht]
   have hu' : u≤0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) h2
   have hv : 0≤v := mul_nonneg (by positivity) h3
   have hv' : v≤3*t/4 := by unfold v; nlinarith [mul_le_mul_of_nonneg_left h4 ht]
-  have huv : u+v≤t/2 := by
-    unfold u v
+  let δ := if j=0 then η else 0
+  have huv : u+v≤t/2*(1+δ) := by
+    unfold u v δ
     nlinarith [mul_le_mul_of_nonneg_left h5 ht]
-  obtain ⟨he,he',he''⟩ := exp_est ht ht' hu hu' hv hv' huv
+  obtain ⟨he,he',he''⟩ := exp_est ht ht' hu hu' hv hv'
   have hec := ratio_error (a:=a) (b:=b) (k:=k) ha hk he'' he'
-  have hm : max (b-a) 0-k/2+2*k^2/a ≤ profile shift j := by
+  have hm : max (b-a) 0-k/2+2*k^2/a + k*δ/2 ≤ profile (shift-η) j := by
     rcases le_total 0 (b-a) with h|h
     · rw [max_eq_left h]
+      by_cases hj : j=0
+      · subst j
+        simp only [δ,if_pos rfl,profile_zero]
+        rw [Nat.cast_zero] at hy
+        linarith [shift_small.1]
+      have hδ : δ=0 := if_neg hj
       unfold profile
-      linarith [mul_nonneg (show 0≤shift by linarith [shift_small.1]) (pow_nonneg r_pos.le j)]
+      rw [hδ]
+      linarith [mul_nonneg (show 0≤shift-η by linarith [shift_small.1]) (pow_nonneg r_pos.le j)]
     · rw [max_eq_right h]
-      have hs : 2*k^2/a ≤ k/2 := (div_le_iff₀ ha).mpr
+      apply le_trans _ (profile_nn hη hη' j)
+      rcases hs with hs|hs
+      · have h2 : 2*k^2/a ≤ k/4 := (div_le_iff₀ ha).mpr
+          (by nlinarith [mul_le_mul_of_nonneg_left hs hk])
+        have hδ : δ≤1/4 := by unfold δ; split <;> linarith
+        nlinarith [mul_le_mul_of_nonneg_left hδ hk]
+      have hδ : δ=0 := by simp [δ,hs]
+      have h2 : 2*k^2/a ≤ k/2 := (div_le_iff₀ ha).mpr
         (by nlinarith [mul_le_mul_of_nonneg_left hsmall hk])
-      linarith [profile_nn j]
-  have hav : (exp u+b/(a+k)*exp v)/2 ≤ exp (profile shift j/(2*a)) := by
+      rw [hδ]
+      linarith
+  have hav : (exp u+b/(a+k)*exp v)/2 ≤ exp (profile (shift-η) j/(2*a)) := by
     have hf := div_le_div_of_nonneg_right hm ha.le
-    rw [show (max (b-a) 0-k/2+2*k^2/a)/a =
-      (max (b-a) 0-k)/a + k/a/2+2*(k/a)^2 by ring] at hf
-    unfold t at he
-    linarith [add_one_le_exp (profile shift j/(2*a)),show profile shift j/(2*a)=profile shift j/a/2 by ring]
-  rw [show k/(2*a)*profile shift (j-1)=M+u by unfold M t u; ring,
-      show k/(2*a)*profile shift (j+3)=M+v by unfold M t v; ring,
-      show (k+1)/(2*a)*profile shift j=M+profile shift j/(2*a) by unfold M t; ring,
+    rw [show (max (b-a) 0-k/2+2*k^2/a+k*δ/2)/a =
+      (max (b-a) 0-k)/a + k/a/2*(1+δ)+2*(k/a)^2 by ring] at hf
+    unfold t at he huv
+    linarith [add_one_le_exp (profile (shift-η) j/(2*a)),show profile (shift-η) j/(2*a)=profile (shift-η) j/a/2 by ring]
+  rw [show k/(2*a)*profile (shift-η) (j-1)=M+u by unfold M t u; ring,
+      show k/(2*a)*profile (shift-η) (j+3)=M+v by unfold M t v; ring,
+      show (k+1)/(2*a)*profile (shift-η) j=M+profile (shift-η) j/(2*a) by unfold M t; ring,
       exp_add,exp_add,exp_add]
   linarith [mul_le_mul_of_nonneg_left hav (exp_pos M).le]
 
-theorem ratio_profile_upper (n : ℕ) {a b : ℝ} (ha : 0<a) (hb : 0<b)
-    (hn : 4*((n:ℝ)-1)≤a) (j : ℕ)
-    (h : b-a-((n:ℝ)-1)/2+2*(n:ℝ)^2/a ≤ (j:ℝ)/2-shift) :
-    ratio n a b ≤ exp ((n:ℝ)/(2*a)*profile shift j) := by
+theorem ratio_profile_upper (n : ℕ) {a b η : ℝ} (ha : 0<a) (hb : 0<b)
+    (hn : 4*((n:ℝ)-1)≤a) (hη : 0≤η) (hη' : η≤1/4) (hkη : n*η≤1/4)
+    (hsmall : 8*((n:ℝ)-1)≤a ∨ η=0) (j : ℕ)
+    (h : b-a-((n:ℝ)-1)/2+2*(n:ℝ)^2/a ≤ (j:ℝ)/2-(shift-η)) :
+    ratio n a b ≤ exp ((n:ℝ)/(2*a)*profile (shift-η) j) := by
   induction n generalizing a b j with
   | zero => simp [ratio]
   | succ n ih =>
-    push_cast at hn h ⊢
+    push_cast at hn h hkη hsmall ⊢
+    have hk : (n:ℝ)*η≤1/4 := by nlinarith
+    have hsa : 8*(n:ℝ)≤a ∨ η=0 := by simpa using hsmall
     have hs : 2*(n:ℝ)^2/a ≤ 2*((n:ℝ)+1)^2/a := by gcongr; linarith
     have hh : 2*(n:ℝ)^2/(a+1) ≤ 2*(n:ℝ)^2/a := by gcongr; linarith
     have hj : (j:ℝ) ≤ ((j-1:ℕ):ℝ)+1 := by exact_mod_cast (show j≤j-1+1 by omega)
-    have h1 := ih (show 0<a+1 by positivity) hb (by linarith) (j-1) (by linarith)
-    have h2 := ih ha (show 0<b+1 by positivity) (by linarith) (j+3) (by push_cast; linarith)
-    have h1' : ratio n (a+1) b ≤ exp ((n:ℝ)/(2*a)*profile shift (j-1)) := by
+    have h1 := ih (show 0<a+1 by positivity) hb (by linarith) hk (hsa.imp_left (by intro h; linarith)) (j-1) (by linarith)
+    have h2 := ih ha (show 0<b+1 by positivity) (by linarith) hk (hsa.imp_left (by intro h; linarith)) (j+3) (by push_cast; linarith)
+    have h1' : ratio n (a+1) b ≤ exp ((n:ℝ)/(2*a)*profile (shift-η) (j-1)) := by
       apply h1.trans
       rw [exp_le_exp]
-      exact mul_le_mul_of_nonneg_right (by gcongr; linarith) (profile_nn _)
+      exact mul_le_mul_of_nonneg_right (by gcongr; linarith) (profile_nn hη hη' _)
     rw [ratio]
-    apply max_le (one_le_exp (mul_nonneg (by positivity) (profile_nn _)))
-    refine le_trans ?_ (local_estimate (b:=b) (k:=n) ha (by positivity) (by linarith) j (by linarith))
+    apply max_le (one_le_exp (mul_nonneg (by positivity) (profile_nn hη hη' _)))
+    refine le_trans ?_ (local_estimate (b:=b) (k:=n) ha (by positivity) (by linarith) hη hη' hk hsa j (by linarith))
     exact div_le_div_of_nonneg_right (add_le_add h1'
         (mul_le_mul_of_nonneg_left h2 (by positivity))) (by norm_num)
 
 theorem bet_sharp (n : ℕ) {a b : ℝ} (ha : 0<a) (hb : 0<b)
     (hn : 4*((n:ℝ)-1) ≤ a)
     (h : b-a ≤ ((n:ℝ)-1)/2 - shift - 2*(n:ℝ)^2/a) : ratio n a b = 1 := by
-  have hp := ratio_profile_upper n ha hb hn 0 (by push_cast; linarith)
+  have hp := ratio_profile_upper n (η:=0) ha hb hn le_rfl (by norm_num) (by simp)
+    (Or.inr rfl) 0 (by push_cast; linarith)
   rw [profile_zero,mul_zero,exp_zero] at hp
   exact hp.antisymm (ratio_ge_one n a b)
 

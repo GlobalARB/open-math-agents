@@ -1,6 +1,6 @@
 # Resume the proof project
 
-Use the fork’s `codex/hundred-theorems` branch. The target is 100 substantive results, with a preference for open problems in probability and game theory. The checkpoint has 40 Lean-verified results. Eleven answer public questions for which the search found no earlier proof or disproof. Zero have independently confirmed priority. The ledger gives each statement and the literature checked. [Research ledger](PriorityNotes.md)
+Use the fork’s `codex/hundred-theorems` branch. The target is 100 substantive results, with a preference for open problems in probability and game theory. The checkpoint has 41 Lean-verified results. Twelve answer public questions or empirical formula families for which the search found no earlier proof or disproof. Zero have independently confirmed priority. The ledger gives each statement and the literature checked. [Research ledger](PriorityNotes.md)
 
 ## Start on a fresh checkout
 
@@ -11,6 +11,16 @@ From the repository root, sign in to GitHub CLI as the fork owner, then run `bas
 ```
 
 Run `bash research/games/check-penney.sh` to rebuild the Penney research modules, in import order, using that toolchain. Generated Lean libraries stay inside the ignored `.oma/` directory. The script can run independently of caches from the old Mac.
+
+The permutation game has separate checks. Run these from the repository root.
+
+```sh
+bash research/games/check-window.sh
+(cd .oma/formal-conjectures && lake env lean -j2 ../../research/games/permutation-penney/ThreePatternPenney.lean)
+python3 research/games/permutation-penney/verify.py
+```
+
+For Question 7.1, use `WindowRace.Law.wins_at_every_length` with memory k−1, one-label probability 1/k!, and start time t=n−k. Prove the hypotheses for ranks of overlapping iid continuous observations. The next target is the lag-one advantage and the bound on later overlaps for k≥8. The r in the Lean comparison is a survival lower bound below one. The r in the prose proof is a reciprocal above one. The finite Python checks for k=4 through 7 still need Lean certificates.
 
 ## Where the work stopped
 
@@ -23,6 +33,7 @@ Run `bash research/games/check-penney.sh` to rebuild the Penney research modules
 - **Number Master with limited support.** For a fixed s≥2 values the best paired score grows as N^((s+1)/2). Optimizing over all laws requires at least order N^(1/3) values. Run `bash research/games/check-support.sh`. [Proof and constants](games/NumberMasterSupport.md)
 - **Betting on a beta-biased coin.** Run `bash research/games/check-beta.sh`. We characterize all optimal first stakes, prove the slope 1/2 in Sawin’s large-prior question and classify the separate regime where both prior parameters grow proportionally to the horizon. [Strategy](games/BetaPolicy.lean) · [Slope](games/BetaLimit.lean) · [Proportional priors](games/BetaRegime.lean)
 - **Word races at exact stopping lengths.** Run `bash research/games/check-window.sh` for the finite-dependence comparison and its application to iid uniform words on at least four symbols. [Explanation](games/WindowWords.md). The general permutation question is separate.
+- **Beta-coin refinements.** The uniform small-b cutoff is 2^(1−N) b N^b exp(O(b)). The proposed large-b remainder O(1/(bN)) fails. We count the small-b theorem once and keep the rate correction with the earlier large-prior result. [Derivation](games/BetaGame.md) · [Small b](games/BetaSmall.lean) · [Large-b rate](games/BetaRate.lean)
 - **Official submissions.** Kurkov’s complete proof merged under GlobalARB. The Speyer and inspection statements also merged under GlobalARB. The official repository subsequently merged a proof for Speyer and another submission for the inspection game. Check the latest state of these or any other catalog entries before opening a PR. The fork keeps the independent research proofs. [Kurkov proof](https://github.com/lefttosolve2/open-math-agents/pull/56457) · [Speyer statement](https://github.com/lefttosolve2/open-math-agents/pull/55781) · [Speyer proof PR](https://github.com/lefttosolve2/open-math-agents/pull/64642) · [Inspection statement](https://github.com/lefttosolve2/open-math-agents/pull/58510) · [Later merged inspection PR](https://github.com/lefttosolve2/open-math-agents/pull/59044)
 
 The [saved submission files](submission-drafts/) use the original official Lean namespaces. They preserve the exact proof payloads prepared on the previous machine. The live catalog lists the marked-cycle problem as solved by RoaringRagnar. A different statement merged before the proof. The original statement proposal from GlobalARB is still open. The catalog likewise lists both Speyer and inspection as solved. [Merged marked-cycle statement](https://github.com/lefttosolve2/open-math-agents/pull/56004) · [Merged marked-cycle proof](https://github.com/lefttosolve2/open-math-agents/pull/63174) · [Original proposal](https://github.com/lefttosolve2/open-math-agents/pull/45010)

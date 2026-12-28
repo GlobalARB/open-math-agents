@@ -7,7 +7,7 @@ open Real
 /-- In the lattice shifted by 2e, the perturbed profile gives a lower
 comparison. The parameter L bounds the original horizon throughout induction. -/
 private theorem score_lower (n : ℕ) {a b L e : ℝ} (ha : 0<a)
-    (hL : 1≤L) (hlarge : 6*L≤a) (he0 : 0≤e) (he1 : e≤1/2)
+    (_hL : 1≤L) (hlarge : 6*L≤a) (he0 : 0≤e) (he1 : e≤1/2)
     (he : 26*L^2≤e*a) (j : ℕ) (hj : (j:ℝ) + 3*n ≤ 3*L)
     (h : b-a = ((n:ℝ)-1)/2+(j:ℝ)/2-shift+2*e) :
     exp (score e n j/(2*a)) ≤ ratio n a b := by

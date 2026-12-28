@@ -1,6 +1,6 @@
 # Literature checks for the GlobalARB contributions
 
-The checks below cover the exact statements in the linked proofs through 28 December 2026. **Forty substantive results have Lean proofs. Eleven resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
+The checks below cover the exact statements in the linked proofs through 28 December 2026. **Forty-one substantive results have Lean proofs. Twelve resolve public questions, conjectures or empirical formula families for which we found no earlier proof or disproof. Zero have independently confirmed priority in the mathematical literature.** The running total counts substantive Lean statements together with their immediate corollaries. It excludes helpers, numerical certificates and open reduction targets.
 
 ## A007921 · two results
 
@@ -238,3 +238,11 @@ The player starts with one dollar and draws a single unknown heads probability p
 Two distinct words of length L≥2 compete in a stream of independent uniform draws from an alphabet of at least four symbols. For each word count the members of the pair whose last L−1 letters equal its first L−1 letters, including the word itself. If these counts differ, the word with the smaller count is strictly more likely to be the first hit at **each exact length** n>L. At n=L the words tie. [Uniform words theorem](games/WindowWords.lean) · [Derivation](games/WindowWords.md)
 
 The underlying [finite-dependence inequality](games/WindowRace.lean) gives an explicit test for arbitrary equal-probability targets using two-window probabilities through the first disjoint lag. It compares first-hit masses coefficient by coefficient. We count the criterion and its word application together. Searches on Penney races, overlaps and exact stopping times found [earlier generating function methods](https://arxiv.org/abs/1302.4859) but no proof of the same sufficient condition. This does not answer a further public question or establish priority.
+
+## Beta-biased coin · small second parameter and a correction at large priors
+
+For N≥2 and 0<b≤1/2, at the inverse threshold a=α₀(N,b) we have |log(2^(N−1)a/b)−b log N|≤3b. Thus a is asymptotic to 2^(1−N)b N^b as b tends to zero along any sequence of horizons. The fixed-horizon leading term in [Chaunier’s numerical answer](https://mathoverflow.net/a/467575) follows. Its error constant cannot be uniform in N, since taking b=1/log N gives a factor tending to e. The [inverse exists for every b>0](games/BetaInverse.lean). [Uniform estimate and limit](games/BetaSmall.lean) · [Proof outline](games/BetaGame.md)
+
+This counts once as a distinct small-parameter result and a separate empirical formula family in the same MathOverflow thread. Searches by the question title, author, threshold, small beta parameter and asymptotic formula found the numerical prediction and no prior proof of the equivalent. Priority remains unconfirmed.
+
+For large priors the same answer suggests an error of order 1/(bN) after the constant term. For N≥2 and a≥16N³ at the cutoff b=B_N(a), the discrepancy c−(a−b+N/2) lies between 1/(8N) and 68/N, with b≥N³. This refutes the proposed uniform error for every possible constant term. It strengthens the already counted large-prior result and adds no further entry. [Two-sided bound and disproof](games/BetaRate.lean)
