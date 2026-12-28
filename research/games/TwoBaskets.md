@@ -20,6 +20,20 @@ The average of the t middle coins is (n+1)/2. Conditional on S_t, each early sig
 
 Take t of the required parity with t/n^(2/3) tending to one. The fair-walk identity E|S_t| = t·binom(t−1, floor((t−1)/2))/2^(t−1) gives E|S_t|/√t → √(2/π) by Stirling's formula. The identity follows by writing |S_t| as the sum of each sign times sign(S_t) and conditioning on the sum of the other t−1 signs. At ties the sign can be set to zero. Also E|S_s| ≤ √s by Cauchy–Schwarz. Dividing the displayed gain by n^(4/3) gives the positive limit √(2/π)/4−1/8.
 
+### The finite estimate checked in Lean
+
+The verified argument gives an explicit lower bound without using Stirling's formula or a parity restriction. Take any positive integer h with t = h² < n. Write s = n − t. Start with the t consecutive coins immediately above ⌊s/2⌋, in increasing order. Let X and Y be the sums of the first t and last s signs, and let U be the sign of X, breaking ties in favor of +1. Use the largest-or-smallest rule for the basket U from then on.
+
+Each early coin has value at least s/2, so basket U receives at least s(t+|X|)/4 from the early turns. It receives r = (s+UY)/2 of the remaining coins, starting from the largest. Of these, exactly max(0,r−⌈s/2⌉) lie below the central block. Each such coin is t smaller than its counterpart among the r largest coins overall. The loss from f(n,r) is at most t|Y|/2 ≤ (t²+Y²)/4. Expanding and weakening the resulting bound, the final payout is at least
+
+```text
+(3n²+n)/8 − t² + s|X|/4 + (n+t+1)UY/4 − Y².
+```
+
+The late signs give E[UY] = 0 and E[Y²] = s. For the early signs, E[X²] = t and E[X⁴] = 3t²−2t. The inequality 4h²X² ≤ X⁴+4h³|X| gives E|X| ≥ h/4. Indeed, for z = |X| ≤ 2h the cubic z³−4h²z+4h³ equals (z−h)²(z+2h)+h²(2h−z) ≥ 0, and for z ≥ 2h the first two terms already sum to a nonnegative number.
+
+The expected gain is therefore at least (n−h²)h/16−h⁴−n. For n ≥ 1024³ take h = ⌊n^(1/3)/8⌋. Then h ≥ 128, 512h³ ≤ n, 2h² ≤ n and n^(1/3) ≤ 16h. Substitution gives a gain of at least n^(4/3)/1024.
+
 ## An upper bound for every adaptive rule
 
 Write the draws as signs X_i and the selected coins as c_i. Let m=(n+1)/2, let D=Σ X_i c_i, and choose U∈{−1,1} to be the sign of D, breaking ties deterministically. The payout is (n(n+1)/2 + |D|)/2. Call a choice a mismatch when U X_i(c_i−m)<0, and define B as the sum of |c_i−m| over those choices. Put b=E B. Since every coin is used exactly once, L=Σ_{j=1}^n |j−m|=⌊n²/4⌋ is deterministic. The pathwise identity is
@@ -42,6 +56,14 @@ E[U S_n] ≤ √t + K√(b/t).
 
 Completing the square gives K m√(b/t)−2b ≤ K²m²/(8t). Taking t=⌈n^(2/3)⌉ yields E|D| ≤ L + O(n^(4/3)) uniformly over all policies. Finally, (n(n+1)/2+L)/2 differs from (3n²+n)/8 by at most n/8, proving the upper bound.
 
+## When can we predict the winner?
+
+Use the positive basket to break a final tie. Write r = n^(1/3) ≥ 2. A policy gaining at least c r⁴ above the preselected benchmark, where 0 < c ≤ 1 and cr ≥ 1, makes an accurate early forecast impossible. After s ≤ c²r²/16 draws, **every** prediction from those observations has error probability at least c³/8192. Conversely, for **any** policy reaching the benchmark, the sign of the centered score so far predicts the winner with error at most 16512 r⁴/s² when 4 ≤ s < n. Thus over policies that capture a fixed positive fraction of the best gain, errors stay bounded away from zero for s much smaller than n^(2/3), and can tend to zero when s is much larger.
+
+Here is the idea of the early bound. Given a forecast F taking values ±1 with error probability δ, choose k = ⌈1024 r²/c⌉. Split the signed draw sum into the prefix through s, the next draws through min(k,n), and the rest. The expected correlation of the winner with the first part is at most √s. The middle part is orthogonal to F, so its correlation with the winner is at most 2√(δk). The dyadic argument bounds the remaining contribution by 32√(b/k). Completing the square with the mismatch penalty gives the claimed constraint on δ. For the late bound, the wrong sign of the centered score forces a large mismatch cost on the prefix. A policy reaching the benchmark has b = O(r⁴) by the same dyadic argument.
+
 ## Scope and verification
 
-Direct enumeration verified the exact two-stage payoff for every permitted t and every draw sequence through n=12. The lower bound uses an explicit legal policy, while the upper bound allows every adaptive policy. The theorem leaves Jehn's conjectured optimal first coin open. Jehn and Habermann computed exact small-game values, and a later project extended those calculations. The sources checked did not yield an earlier asymptotic estimate for the gain from choosing a basket after play. This document gives a mathematical proof. Its status in the project ledger is pending formal verification. [OEIS](https://oeis.org/A391791) · [Original solver](https://oeis.org/A391791/a391791_1.jl.txt) · [Independent computations](https://v3r1t4s.org/)
+Run `bash research/games/check-baskets.sh` from the repository root. Lean verifies the optimal preselected payoff and both bounds with c=1/1024, C=130 for n≥1024³. It also checks both forecast bounds. The sharper asymptotic calculation for the particular parity-restricted strategy above is a separate pencil-and-paper argument. [Game and policies](TwoBaskets.lean) · [Lower bound](TwoBasketsLower.lean) · [Upper bound](TwoBasketsUpper.lean) · [Optimal values](TwoBasketsValue.lean) · [Predictions](TwoBasketsInformation.lean)
+
+The original first-coin conjecture was disproved by @cole-dav. That earlier Lean file contains closely related estimates for optimal play. In particular, its value identity, lower bound and control of the signed bias already imply the same order of the value gain. It also studies how the likely winner changes during optimal play. The forecast statements here cover arbitrary policies meeting payoff thresholds and every deterministic prediction based on a prefix. We claim no priority for either result. [OEIS](https://oeis.org/A391791) · [Merged disproof](https://github.com/lefttosolve2/open-math-agents/pull/303798) · [Value estimates](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a391791.lean#L733-L752) · [Early play and changes of lead](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a391791.lean#L1483-L1518)
